@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST Data – Inspecciones y Hallazgos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>SST Data</h1>
+        <p>Sistema de gestión de inspecciones y hallazgos</p>
+    </header>
+
+    <main>
+        <form id="inspection-form">
+            <div class="form-step active" data-step="1">
+                <h2>Paso 1: Contexto</h2>
+                <label for="area_subproceso">Área/Subproceso:</label>
+                <input type="text" id="area_subproceso" required>
+                
+                <label for="equipo_activo">Equipo/Activo:</label>
+                <input type="text" id="equipo_activo" required>
+                
+                <label for="inspector">Inspector:</label>
+                <input type="text" id="inspector" required>
+                
+                <label for="supervisor_presente">Supervisor Presente:</label>
+                <input type="text" id="supervisor_presente">
+
+                <button type="button" class="next-step-btn">Siguiente</button>
+            </div>
+
+            <div class="form-step" data-step="2">
+                <h2>Paso 2: Hallazgo</h2>
+                <label for="tipo_hallazgo">Tipo de Hallazgo:</label>
+                <select id="tipo_hallazgo" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Acto inseguro">Acto inseguro</option>
+                    <option value="Condición insegura">Condición insegura</option>
+                    <option value="Observación positiva">Observación positiva</option>
+                    <option value="Recomendación">Recomendación</option>
+                </select>
+
+                <label for="peligro_asociado">Peligro Asociado:</label>
+                <select id="peligro_asociado" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Mecánico">Mecánico</option>
+                    <option value="Eléctrico">Eléctrico</option>
+                    <option value="Físico">Físico</option>
+                    <option value="Químico">Químico</option>
+                    <option value="Biomecánico/Ergonomía">Biomecánico/Ergonomía</option>
+                    <option value="Locativo">Locativo</option>
+                    <option value="Otro">Otro</option>
+                </select>
+
+                <label for="descripcion">Descripción del Hallazgo:</label>
+                <textarea id="descripcion" rows="4" required></textarea>
+
+                <label for="evidencias">Evidencias (Fotos/Videos, máx. 5):</label>
+                <input type="file" id="evidencias" multiple accept="image/*,video/*">
+                <div id="preview-container"></div>
+                
+                <label for="ubicacion">Ubicación (GPS):</label>
+                <input type="text" id="ubicacion" readonly>
+                <button type="button" id="get-location-btn">Obtener Ubicación</button>
+
+                <button type="button" class="prev-step-btn">Anterior</button>
+                <button type="button" class="next-step-btn">Siguiente</button>
+            </div>
+
+            <div class="form-step" data-step="3">
+                <h2>Paso 3: Plan de Acción</h2>
+                <label for="accion">Acción Correctiva:</label>
+                <textarea id="accion" rows="3" required></textarea>
+
+                <label for="responsable_accion">Responsable de la Acción:</label>
+                <input type="text" id="responsable_accion" required>
+
+                <label for="cargo_area_responsable">Cargo/Área del Responsable:</label>
+                <input type="text" id="cargo_area_responsable" required>
+                
+                <label for="fecha_compromiso">Fecha de Compromiso:</label>
+                <input type="date" id="fecha_compromiso" required>
+
+                <label for="severidad">Severidad:</label>
+                <select id="severidad" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Baja">Baja</option>
+                    <option value="Media">Media</option>
+                    <option value="Alta">Alta</option>
+                    <option value="Crítica">Crítica</option>
+                </select>
+
+                <label for="probabilidad">Probabilidad:</label>
+                <select id="probabilidad" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Baja">Baja</option>
+                    <option value="Media">Media</option>
+                    <option value="Alta">Alta</option>
+                </select>
+
+                <button type="button" class="prev-step-btn">Anterior</button>
+                <button type="button" class="next-step-btn">Siguiente</button>
+            </div>
+
+            <div class="form-step" data-step="4">
+                <h2>Paso 4: Detalles Adicionales</h2>
+                <label for="turno">Turno:</label>
+                <select id="turno" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Día">Día</option>
+                    <option value="Noche">Noche</option>
+                    <option value="Mixto">Mixto</option>
+                </select>
+
+                <label for="condiciones_ambientales">Condiciones Ambientales:</label>
+                <input type="text" id="condiciones_ambientales">
+
+                <label for="reincidencia">¿Es una reincidencia?</label>
+                <input type="checkbox" id="reincidencia">
+                
+                <label for="costo_no_accion">Costo de no acción (estimado):</label>
+                <input type="number" id="costo_no_accion" placeholder="USD">
+                
+                <button type="button" class="prev-step-btn">Anterior</button>
+                <button type="submit" id="submit-btn">Guardar Inspección</button>
+            </div>
+            
+            <div id="form-message" aria-live="polite"></div>
+        </form>
+
+        <hr>
+
+        <section id="query-section">
+            <h2>Consulta Rápida de Hallazgos</h2>
+            <div class="filters">
+                <label for="filter-estado">Estado:</label>
+                <select id="filter-estado">
+                    <option value="">Todos</option>
+                    <option value="Abierto">Abierto</option>
+                    <option value="En seguimiento">En seguimiento</option>
+                    <option value="Cerrado">Cerrado</option>
+                </select>
+
+                <label for="filter-area">Área:</label>
+                <input type="text" id="filter-area" placeholder="Ej: Mantenimiento">
+
+                <label for="filter-turno">Turno:</label>
+                <select id="filter-turno">
+                    <option value="">Todos</option>
+                    <option value="Día">Día</option>
+                    <option value="Noche">Noche</option>
+                    <option value="Mixto">Mixto</option>
+                </select>
+
+                <label for="filter-start-date">Fecha Desde:</label>
+                <input type="date" id="filter-start-date">
+
+                <label for="filter-end-date">Fecha Hasta:</label>
+                <input type="date" id="filter-end-date">
+
+                <button id="search-btn">Buscar</button>
+            </div>
+            
+            <div id="results-table-container">
+                <table id="results-table">
+                    <thead>
+                        <tr>
+                            <th data-sort-by="id_inspeccion">ID</th>
+                            <th data-sort-by="fecha_inspeccion">Fecha</th>
+                            <th data-sort-by="area_subproceso">Área</th>
+                            <th data-sort-by="tipo_hallazgo">Hallazgo</th>
+                            <th data-sort-by="estado">Estado</th>
+                            <th data-sort-by="severidad">Severidad</th>
+                            <th data-sort-by="clasificacion_riesgo">Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            <div id="pagination-controls">
+                <button id="prev-page-btn">Anterior</button>
+                <span id="page-info">Página 1 de 1</span>
+                <button id="next-page-btn">Siguiente</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 SST Data. Desarrollado con Google Apps Script.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
